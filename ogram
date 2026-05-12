@@ -1,0 +1,616 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace ConsoleApp9
+{
+    internal class Person
+    {
+        protected int id;
+        protected string name;
+        public Person()
+        {
+            this.id = 0;
+            this.name = "n/a";
+        }
+        public Person(int id, string name)
+        {
+            this.id = id;
+            this.name = name;
+        }
+        public int Id
+        {
+            get { return this.id; }
+            set
+            {
+                if (value >= 0)
+                    this.id = value;
+            }
+        }
+        public string Name
+        {
+            get { return this.name; }
+            set
+            {
+                if (!string.IsNullOrWhiteSpace(value))
+                    this.name = value;
+            }
+        }
+        public override string ToString()
+        {
+            return $"id is {id}\nname is {name} \n";
+        }
+    }
+}
+using System;
+using System.Linq;
+using System.Collections.Generic;
+namespace ConsoleApp9
+{
+    class Program
+
+    {
+        static Student choosestudent(List<Student> students)
+        {
+            if (students.Count == 0)
+            {
+                Console.WriteLine("no students");
+                return null;
+            }
+            if (students.Count == 1)
+                return students[0];
+            Console.WriteLine("choose student");
+            for (int i = 0; i < students.Count; i++)
+            {
+                Console.WriteLine($"{i + 1}-{students[i].Name}-{students[i].Id}");
+            }
+            int index;
+            while (!int.TryParse(Console.ReadLine(), out index) || index < 1 || index > students.Count)
+            {
+                Console.WriteLine("invalid,try again");
+            }
+            return students[index - 1];
+
+        }
+        static void Main(string[] args)
+        {
+            List<Student> students = new List<Student>();
+            Student current = null;
+            List<Professor> professors = new List<Professor>();
+            Professor currentProfessor = null;
+            while (true)
+            {
+                Console.WriteLine("\n menu \n");
+                Console.WriteLine("1.create student");
+                Console.WriteLine("2.Create Professor");
+                Console.WriteLine("3.add course");
+                Console.WriteLine("4.add grade");
+                Console.WriteLine("5.show student info");
+                
+                Console.WriteLine("6.modify grades");
+                Console.WriteLine("7.exit");
+                Console.WriteLine("choose option");
+                int choice;
+                while (!int.TryParse(Console.ReadLine(), out choice))
+                {
+                    Console.WriteLine("invalid choice , try again");
+                }
+
+                switch (choice)
+                {
+                    case 1:
+
+                        int id;
+                        while (true)
+                        {
+                            Console.WriteLine("enter id");
+                            while (!int.TryParse(Console.ReadLine(), out id) || id < 0)
+                            {
+                                Console.WriteLine("invalid id , try again");
+                            }
+                            bool exists = false;
+                            foreach (var s in students)
+                            {
+                                if (s.Id == id)
+                                {
+                                    exists = true;
+                                    break;
+                                }
+                            }
+                            if (exists)
+                            {
+                                Console.WriteLine("id already exists , try again");
+                            }
+                            else
+                            {
+                                break;
+                            }
+                        }
+
+                        Console.WriteLine("enter name");
+                        string name;
+                        name = Console.ReadLine();
+                        while (string.IsNullOrWhiteSpace(name) || name.Any(char.IsDigit))
+                        {
+                            Console.WriteLine("invalid name,try again");
+                            name = Console.ReadLine();
+                        }
+
+                        current = new Student(id, name);
+                        students.Add(current);
+                        Console.WriteLine("student created");
+
+                        break;
+                    case 2:
+
+                        int profId;
+                        while (true)
+                        {
+                            Console.WriteLine("enter professor id");
+
+                            while (!int.TryParse(Console.ReadLine(), out profId) || profId < 0)
+                            {
+                                Console.WriteLine("invalid id, try again");
+                            }
+
+                            bool exists = false;
+                            foreach (var p in professors)
+                            {
+                                if (p.Id == profId)
+                                {
+                                    exists = true;
+                                    break;
+                                }
+                            }
+
+                            if (exists)
+                            {
+                                Console.WriteLine("id already exists");
+                            }
+                            else
+                            {
+                                break;
+                            }
+                        }
+
+                        Console.WriteLine("enter professor name");
+                        string profName = Console.ReadLine();
+
+                        while (string.IsNullOrWhiteSpace(profName) || profName.Any(char.IsDigit))
+                        {
+                            Console.WriteLine("invalid name, try again");
+                            profName = Console.ReadLine();
+                        }
+
+
+                        currentProfessor = new Professor(profId, profName);
+                        professors.Add(currentProfessor);
+
+                        Console.WriteLine("professor created successfully");
+
+                        break;
+                    case 3:
+
+                        current = choosestudent(students);
+
+                        if (current == null)
+                            break;
+
+                        Console.WriteLine("Enter course name:");
+                        string course = Console.ReadLine();
+
+                        while (string.IsNullOrWhiteSpace(course))
+                        {
+                            Console.WriteLine("Invalid course name:");
+                            course = Console.ReadLine();
+                        }
+
+                        Console.WriteLine("Enter course code:");
+                        string code = Console.ReadLine();
+
+                        while (string.IsNullOrWhiteSpace(code))
+                        {
+                            Console.WriteLine("Invalid course code:");
+                            code = Console.ReadLine();
+                        }
+
+                        Console.WriteLine("Enter professor name:");
+                        string professorName = Console.ReadLine();
+
+                        while (string.IsNullOrWhiteSpace(professorName))
+                        {
+                            Console.WriteLine("Invalid professor name:");
+                            professorName = Console.ReadLine();
+                        }
+
+                        Professor selectedProfessor = null;
+
+                        foreach (var p in professors)
+                        {
+                            if (p.Name.Equals(professorName, StringComparison.OrdinalIgnoreCase))
+                            {
+                                selectedProfessor = p;
+                                break;
+                            }
+                        }
+
+                        if (selectedProfessor == null)
+                        {
+                            Console.WriteLine("Professor not found");
+                            break;
+                        }
+
+                        Course newCourse = new Course(course, code, selectedProfessor);
+
+                        current.enrollcourse(newCourse);
+
+                        selectedProfessor.AssignCourse(newCourse);
+
+                        Console.WriteLine("course added successfully");
+
+                        break;
+                    case 4:
+                        {
+                            current = choosestudent(students);
+
+                            if (current == null)
+                                break;
+
+                            if (current.coursescount == 0)
+                            {
+                                Console.WriteLine("enter course first");
+                                break;
+                            }
+
+                            if (professors.Count == 0)
+                            {
+                                Console.WriteLine("create professor first");
+                                break;
+                            }
+
+                            Console.WriteLine("choose professor");
+
+                            for (int i = 0; i < professors.Count; i++)
+                            {
+                                Console.WriteLine($"{i + 1}- {professors[i].Name}");
+                            }
+
+                            int profIndex;
+
+                            while (!int.TryParse(Console.ReadLine(), out profIndex)
+                                   || profIndex < 1
+                                   || profIndex > professors.Count)
+                            {
+                                Console.WriteLine("invalid choice");
+                            }
+
+                            currentProfessor = professors[profIndex - 1];
+
+                            string courseName;
+
+                            while (true)
+                            {
+                                Console.WriteLine("enter course");
+
+                                courseName = Console.ReadLine();
+
+                                if (current.CourseExists(courseName))
+                                    break;
+
+                                Console.WriteLine("course not found try again");
+                            }
+
+                            Console.WriteLine("enter grade");
+
+                            double grade;
+
+                            while (!double.TryParse(Console.ReadLine(), out grade)
+                                   || grade < 0
+                                   || grade > 100)
+                            {
+                                Console.WriteLine("invalid grade , try again");
+                            }
+
+                            Course selectedCourse = null;
+
+                            foreach (Course c in currentProfessor.Courses)
+                            {
+                                if (c.CourseName.ToLower() == courseName.ToLower())
+                                {
+                                    selectedCourse = c;
+                                    break;
+                                }
+                            }
+
+                            if (selectedCourse == null)
+                            {
+                                Console.WriteLine("Professor does not teach this course");
+                                break;
+                            }
+
+                            currentProfessor.AssignGrade(current, selectedCourse, grade);
+
+                            break;
+                        }
+                    case 5:
+                        if (students.Count == 0)
+                        {
+                            Console.WriteLine("enter student first");
+                            break;
+
+                        }
+                        foreach (var s in students)
+                        {
+                            Console.WriteLine(s.ToString());
+
+                        }
+                        break;
+                   
+                    case 6:
+                        if (students.Count == 0)
+                        {
+                            Console.WriteLine("no students");
+                            break;
+
+                        }
+                        current = choosestudent(students);
+                        string course1;
+                        while (true)
+                        {
+                            Console.WriteLine("enter course want to modify its grade:");
+                            course1 = Console.ReadLine();
+                            if (current.CourseExists(course1))
+
+                                break;
+                            Console.WriteLine("course not found!");
+                        }
+                        Console.WriteLine("enter grade");
+                        double grade1;
+                        while (!double.TryParse(Console.ReadLine(), out grade1) || grade1 < 0 || grade1 > 100)
+                        {
+                            Console.WriteLine("invalid");
+                        }
+                        current.modifygrade(course1, grade1);
+                        Console.WriteLine("grade modified");
+                        break;
+
+
+
+
+                    case 7:
+                        return;
+                    default:
+                        Console.WriteLine("invalid choice");
+                        break;
+
+
+                }
+
+
+
+            }
+
+
+
+        }
+    }
+}
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Xml.Linq;
+
+namespace ConsoleApp9
+{
+    internal class Student : Person
+    {
+        private List<Course> courses = new List<Course>();
+        private List<double> grades = new List<double>();
+        public Student(int id, string name) : base(id, name)
+        {
+        }
+        public void enrollcourse(Course course)
+        {
+            foreach (var c in courses)
+            {
+                if (c.CourseName.Equals(course.CourseName, StringComparison.OrdinalIgnoreCase))
+                {
+                    Console.WriteLine("course already exists");
+                    return;
+                }
+            }
+
+            courses.Add(course);
+            grades.Add(0);
+        }
+        public void viewcourse()
+        {
+            foreach (var c in courses)
+            {
+                Console.WriteLine(c);
+            }
+        }
+        public void setgrade(string course, double grade)
+        {
+            for (int i = 0; i < courses.Count; i++)
+            {
+                if (courses[i].CourseName.Equals(course, StringComparison.OrdinalIgnoreCase))
+                {
+                    grades[i] = grade;
+                }
+            }
+        }
+
+        public void viewgrades()
+        {
+            for (int i = 0; i < courses.Count; i++)
+            {
+                Console.WriteLine($"{courses[i]}:{grades[i]}");
+            }
+        }
+        public int coursescount
+        {
+            get
+            {
+                return courses.Count;
+            }
+        }
+        public bool CourseExists(string course)
+        {
+            foreach (var c in courses)
+            {
+                if (c.CourseName.Equals(course, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+        
+        public void modifygrade(string course, double newgrade)
+        {
+            for (int i = 0; i < courses.Count; i++)
+            {
+                if(courses[i].CourseName.Equals(course, StringComparison.OrdinalIgnoreCase))
+                {
+                    grades[i] = newgrade;
+                    break;
+                }
+            }
+        }
+
+
+        public override string ToString()
+        {
+            string result = $"Student ID: {Id}\nStudent Name: {Name}\n";
+
+            for (int i = 0; i < courses.Count; i++)
+            {
+                result += $"Course: {courses[i].CourseName} | " +
+                          $"Code: {courses[i].CourseId} | " +
+                          $"Professor: {courses[i].Professor.Name} | " +
+                          $"Grade: {grades[i]}\n";
+            }
+
+            return result;
+        }
+    }
+}
+using System;
+using System.Collections.Generic;
+
+namespace ConsoleApp9
+{
+    interface IGrade
+    {
+
+        void AssignGrade(Student student, Course course, double grade);
+
+    }
+    internal class Professor : Person, IGrade
+    {
+        public List<Course> Courses { get; set; }
+
+        public Professor(int id, string name) : base(id, name)
+        {
+            Courses = new List<Course>();
+        }
+
+
+        public void AssignCourse(Course course)
+        {
+            if (!Courses.Any(c => c.CourseName.Equals(course.CourseName, StringComparison.OrdinalIgnoreCase)))
+            {
+                Courses.Add(course);
+            }
+        }
+
+
+        public void AssignGrade(Student student, Course course, double grade)
+        {
+            bool teachesCourse = false;
+
+            foreach (Course c in Courses)
+            {
+                if (c.CourseName.Equals(course.CourseName, StringComparison.OrdinalIgnoreCase))
+                {
+                    teachesCourse = true;
+                    break;
+                }
+            }
+
+            if (!teachesCourse)
+            {
+                Console.WriteLine("Professor does not teach this course");
+                return;
+            }
+
+            if (student.CourseExists(course.CourseName))
+            {
+                student.setgrade(course.CourseName, grade);
+
+                Console.WriteLine(
+                    Name + " assigned " + grade +
+                    " to " + student.Name +
+                    " in " + course.CourseName
+                );
+            }
+            else
+            {
+                Console.WriteLine(
+                    student.Name + " is not enrolled in this course"
+                );
+            }
+        }
+        public override string ToString()
+        {
+            string result = base.ToString() + "\nProfessor Courses:\n";
+
+            for (int i = 0; i < Courses.Count; i++)
+            {
+                result += Courses[i].CourseName + "\n";
+            }
+
+            return result;
+        }
+
+    }
+}
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+using System;
+
+namespace ConsoleApp9
+{
+    internal class Course
+    {
+        public string CourseName { get; set; }
+
+        public string CourseId { get; set; }
+
+        public Professor Professor { get; set; }
+
+        public Course(string courseName, string courseId, Professor professor)
+        {
+            CourseName = courseName;
+            CourseId = courseId;
+            Professor = professor;
+        }
+
+        public override string ToString()
+        {
+            return $"Course: {CourseName} | " +
+                   $"Code: {CourseId} | " +
+                   $"Professor: {Professor.Name}";
+        }
+    }
+}
